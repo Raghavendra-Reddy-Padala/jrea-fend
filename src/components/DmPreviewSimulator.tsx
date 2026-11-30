@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RefreshCw, CheckCircle2, ChevronLeft, Phone, Video, Info } from 'lucide-react';
+import { RefreshCw, CheckCircle2, ChevronLeft, Phone, Video, Info, Download, MessageCircle, ExternalLink } from 'lucide-react';
 
 interface DmPreviewProps {
   creatorUsername?: string;
@@ -26,7 +26,7 @@ export const DmPreviewSimulator: React.FC<DmPreviewProps> = ({
   step3DriveLink,
   retryText,
 }) => {
-  // Simulator state: 1 (initial follow prompt), 2 (retry prompt), 3 (whatsapp prompt), 4 (completed with PDF)
+  // Simulator state: 1 (initial follow prompt), 2 (retry prompt if not following), 3 (follow confirmed -> instant PDF + WhatsApp invite)
   const [stage, setStage] = useState<number>(1);
   const [testedFollowFail, setTestedFollowFail] = useState(false);
 
@@ -36,7 +36,7 @@ export const DmPreviewSimulator: React.FC<DmPreviewProps> = ({
   };
 
   return (
-    <div className="w-full max-w-sm mx-auto bg-black text-white rounded-[40px] p-3 shadow-2xl border-4 border-zinc-800 flex flex-col h-[640px] select-none font-sans">
+    <div className="w-full max-w-sm mx-auto bg-black text-white rounded-[40px] p-3 shadow-2xl border-4 border-zinc-800 flex flex-col h-[650px] select-none font-sans">
       {/* Top Phone Notch / Dynamic Island */}
       <div className="w-full flex justify-center items-center py-1">
         <div className="w-24 h-4 bg-zinc-900 rounded-full"></div>
@@ -76,13 +76,19 @@ export const DmPreviewSimulator: React.FC<DmPreviewProps> = ({
         {/* Timestamp */}
         <div className="text-center text-[10px] text-zinc-500 py-1">Today 2:45 PM</div>
 
-        {/* Step 1: Follow Gate Message */}
-        <div className="flex items-end gap-1.5 max-w-[85%]">
+        {/* Step 1: Follow Gate Message Card with Buttons */}
+        <div className="flex items-end gap-1.5 max-w-[90%]">
           <div className="w-6 h-6 rounded-full bg-zinc-700 flex-shrink-0 flex items-center justify-center text-[10px]">
             {creatorUsername.charAt(0).toUpperCase()}
           </div>
-          <div className="bg-zinc-800 rounded-2xl rounded-bl-sm px-3 py-2 text-zinc-100 whitespace-pre-wrap">
-            {step1Text || "Hi! To get the PDF, please follow our account first. Tap the button once you're following!"}
+          <div className="bg-zinc-800 rounded-2xl rounded-bl-sm overflow-hidden text-zinc-100 border border-zinc-700/60 shadow">
+            <div className="p-3 whitespace-pre-wrap">
+              {step1Text || "Hi there! To receive your PDF guide, please follow our profile first. Tap the button below once you've followed! 👇"}
+            </div>
+            <div className="border-t border-zinc-700/80 divide-y divide-zinc-700/80 text-center font-semibold text-[11px]">
+              <div className="py-2 text-blue-400 bg-zinc-800/80">Visit Profile</div>
+              <div className="py-2 text-zinc-200 bg-zinc-800/80">{step1Button || "I'm following ✅"}</div>
+            </div>
           </div>
         </div>
 
@@ -106,7 +112,7 @@ export const DmPreviewSimulator: React.FC<DmPreviewProps> = ({
           </>
         )}
 
-        {/* Passed follow gate -> Step 2 WhatsApp prompt */}
+        {/* Passed follow gate -> Instant PDF + WhatsApp Community Invite! */}
         {stage >= 3 && (
           <>
             <div className="flex justify-end">
@@ -114,40 +120,39 @@ export const DmPreviewSimulator: React.FC<DmPreviewProps> = ({
                 {step1Button || "I'm following ✅"}
               </div>
             </div>
-            <div className="flex items-end gap-1.5 max-w-[85%]">
+
+            {/* 1. Instant PDF Download Card */}
+            <div className="flex items-end gap-1.5 max-w-[90%]">
               <div className="w-6 h-6 rounded-full bg-zinc-700 flex-shrink-0 flex items-center justify-center text-[10px]">
                 {creatorUsername.charAt(0).toUpperCase()}
               </div>
-              <div className="bg-zinc-800 rounded-2xl rounded-bl-sm px-3 py-2 text-zinc-100 space-y-2">
-                <p className="whitespace-pre-wrap">
-                  {step2Text || "Awesome! Step 2: Join our exclusive community group below:"}
-                </p>
-                <div className="bg-emerald-950/60 border border-emerald-600/40 rounded-lg p-2 text-emerald-300 text-[11px] break-all">
-                  🔗 {step2WhatsappLink || 'https://chat.whatsapp.com/sample-invite-code'}
+              <div className="bg-zinc-800 rounded-2xl rounded-bl-sm overflow-hidden text-zinc-100 border border-zinc-700/60 shadow">
+                <div className="p-3 whitespace-pre-wrap">
+                  {step3Text || "You're all set! Here is your download link for the PDF guide. All the best for your future! 🚀"}
+                </div>
+                <div className="border-t border-zinc-700/80 p-2 bg-zinc-900/60">
+                  <div className="w-full py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-center rounded-xl flex items-center justify-center gap-1.5 shadow">
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download PDF 📥</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </>
-        )}
 
-        {/* Step 3: PDF Delivered */}
-        {stage >= 4 && (
-          <>
-            <div className="flex justify-end">
-              <div className="bg-purple-600 rounded-2xl rounded-br-sm px-3 py-1.5 text-white">
-                {step2Button || "I've joined ✅"}
-              </div>
-            </div>
-            <div className="flex items-end gap-1.5 max-w-[85%]">
+            {/* 2. Soft Upsell: WhatsApp Community Card */}
+            <div className="flex items-end gap-1.5 max-w-[90%]">
               <div className="w-6 h-6 rounded-full bg-zinc-700 flex-shrink-0 flex items-center justify-center text-[10px]">
                 {creatorUsername.charAt(0).toUpperCase()}
               </div>
-              <div className="bg-zinc-800 rounded-2xl rounded-bl-sm px-3 py-2 text-zinc-100 space-y-2">
-                <p className="whitespace-pre-wrap">
-                  {step3Text || "You're all set! Here is your download link. Enjoy!"}
-                </p>
-                <div className="bg-blue-950/60 border border-blue-600/40 rounded-lg p-2 text-blue-300 text-[11px] break-all">
-                  📥 {step3DriveLink || 'https://drive.google.com/file/d/sample-pdf'}
+              <div className="bg-zinc-800 rounded-2xl rounded-bl-sm overflow-hidden text-zinc-100 border border-zinc-700/60 shadow">
+                <div className="p-3 whitespace-pre-wrap">
+                  {step2Text || "🎉 Please join our VIP WhatsApp Community for more free study material, model question papers, previous year papers, and exam updates!"}
+                </div>
+                <div className="border-t border-zinc-700/80 p-2 bg-zinc-900/60">
+                  <div className="w-full py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold text-center rounded-xl flex items-center justify-center gap-1.5 shadow">
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Join WhatsApp Group 🚀</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -156,9 +161,9 @@ export const DmPreviewSimulator: React.FC<DmPreviewProps> = ({
       </div>
 
       {/* Simulator Interactive Quick Reply Action Buttons */}
-      <div className="p-2 border-t border-zinc-800 bg-zinc-950/90 rounded-b-[30px] space-y-2">
+      <div className="p-2.5 border-t border-zinc-800 bg-zinc-950/90 rounded-b-[30px] space-y-2">
         <div className="flex items-center justify-between text-[11px] text-zinc-400 px-1">
-          <span className="font-medium text-purple-400">Interactive Simulation:</span>
+          <span className="font-medium text-purple-400">Simulation Controls:</span>
           <button
             type="button"
             onClick={resetSimulator}
@@ -176,16 +181,16 @@ export const DmPreviewSimulator: React.FC<DmPreviewProps> = ({
                 setTestedFollowFail(true);
                 setStage(2);
               }}
-              className="py-2 px-2 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded-full text-zinc-300 font-medium border border-zinc-700 transition text-center"
+              className="py-2 px-2 text-[11px] bg-zinc-800 hover:bg-zinc-700 rounded-xl text-zinc-300 font-medium border border-zinc-700 transition text-center"
             >
               Simulate: Not Following
             </button>
             <button
               type="button"
               onClick={() => setStage(3)}
-              className="py-2 px-2 text-[11px] bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 rounded-full text-white font-medium shadow transition text-center"
+              className="py-2 px-2 text-[11px] bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 rounded-xl text-white font-medium shadow transition text-center"
             >
-              {step1Button || "I'm following ✅"}
+              Simulate: Tap {step1Button || "I'm following ✅"}
             </button>
           </div>
         )}
@@ -194,25 +199,16 @@ export const DmPreviewSimulator: React.FC<DmPreviewProps> = ({
           <button
             type="button"
             onClick={() => setStage(3)}
-            className="w-full py-2 px-3 text-[11px] bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full text-white font-medium shadow text-center"
+            className="w-full py-2 px-3 text-[11px] bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl text-white font-medium shadow text-center"
           >
             Now Follow & Tap: {step1Button || "I'm following ✅"}
           </button>
         )}
 
         {stage === 3 && (
-          <button
-            type="button"
-            onClick={() => setStage(4)}
-            className="w-full py-2 px-3 text-[11px] bg-gradient-to-r from-emerald-600 to-teal-600 rounded-full text-white font-medium shadow text-center"
-          >
-            {step2Button || "I've joined ✅"}
-          </button>
-        )}
-
-        {stage === 4 && (
-          <div className="py-2 text-center text-xs font-semibold text-emerald-400 flex items-center justify-center gap-1">
-            <CheckCircle2 className="w-4 h-4" /> Funnel Completed Successfully!
+          <div className="py-2 text-center text-xs font-semibold text-emerald-400 flex items-center justify-center gap-1.5 bg-emerald-950/40 border border-emerald-800/60 rounded-xl">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>PDF Delivered + WhatsApp Invite Sent!</span>
           </div>
         )}
       </div>

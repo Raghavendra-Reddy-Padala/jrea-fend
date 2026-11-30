@@ -66,6 +66,10 @@ export const api = {
     if (stage) query.set('stage', stage);
     return `${API_BASE}/api/leads?${query.toString()}`;
   },
+  sendLeadPdf: (leadId: string) =>
+    request<{ success: boolean; message: string }>(`/api/leads/${leadId}/send-pdf`, {
+      method: 'POST',
+    }),
   getAdminData: () => request<{ tenants: any[]; errorLogs: any[] }>('/api/admin/tenants'),
   getInstagramLoginUrl: (tenantId: string) => `${API_BASE}/auth/instagram/login?tenantId=${tenantId}`,
 };

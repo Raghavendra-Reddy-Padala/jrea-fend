@@ -59,17 +59,17 @@ export const Posts: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Select a Post or Reel</h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">Select a Post or Reel</h1>
+          <p className="text-xs sm:text-sm text-zinc-400 mt-1">
             Pick a post to set up keyword-triggered private DMs, WhatsApp invites, and PDF downloads.
           </p>
         </div>
         <button
           onClick={() => loadPosts()}
           disabled={loading}
-          className="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-medium rounded-lg transition flex items-center gap-2"
+          className="self-start sm:self-auto px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-medium rounded-xl transition flex items-center gap-2"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Media</span>
@@ -83,7 +83,7 @@ export const Posts: React.FC = () => {
       )}
 
       {/* Grid of Posts */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
         {posts.map((post) => {
           const displayImage = post.thumbnail_url || post.media_url || '/placeholder.jpg';
           return (

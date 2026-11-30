@@ -36,7 +36,7 @@ export const RuleBuilder: React.FC = () => {
   const [thumbnail, setThumbnail] = useState(statePost?.thumbnail || '');
   const [caption, setCaption] = useState(statePost?.caption || '');
 
-  const [keywords, setKeywords] = useState<string[]>(['PDF', 'GUIDE']);
+  const [keywords, setKeywords] = useState<string[]>(['PDF', 'GUIDE', 'pdf', 'Pdf']);
   const [keywordInput, setKeywordInput] = useState('');
   const [matchType, setMatchType] = useState<'contains' | 'exact_word' | 'exact_phrase'>('contains');
 
@@ -52,21 +52,21 @@ export const RuleBuilder: React.FC = () => {
   );
   const [step1Button, setStep1Button] = useState("I'm following ✅");
   const [retryText, setRetryText] = useState(
-    "I can't see your follow yet! Please make sure you hit the Follow button on our profile, then tap below:"
+    "Hey! It looks like you're not following our profile yet 😅\n\nPlease tap \"Visit Profile\" below to follow us, then tap \"I'm following ✅\"!"
   );
 
-  // Step 2: WhatsApp Community Group
-  const [step2Text, setStep2Text] = useState(
-    'Awesome, thanks for following! 🎉 Step 2: Join our VIP WhatsApp community group for regular updates:'
-  );
-  const [step2WhatsappLink, setStep2WhatsappLink] = useState('https://chat.whatsapp.com/sample-code-xyz');
-  const [step2Button, setStep2Button] = useState("I've joined ✅");
-
-  // Step 3: Google Drive PDF Link
+  // Step 2: Immediate PDF Delivery (Google Drive)
   const [step3Text, setStep3Text] = useState(
-    "You're all set! Here is your download link for the PDF guide. Enjoy reading! 🚀"
+    "You're all set! Here is your download link for the PDF guide. All the best for your future! 🚀"
   );
   const [step3DriveLink, setStep3DriveLink] = useState('https://drive.google.com/file/d/sample-doc-id/view');
+
+  // Step 3: WhatsApp Community Group Invite (Soft Upsell, 1 button)
+  const [step2Text, setStep2Text] = useState(
+    '🎉 Please join our VIP WhatsApp Community for more free study material, model question papers, previous year papers, and exam updates!'
+  );
+  const [step2WhatsappLink, setStep2WhatsappLink] = useState('https://chat.whatsapp.com/sample-code-xyz');
+  const [step2Button, setStep2Button] = useState('Join WhatsApp Group 🚀');
 
   const [active, setActive] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -89,7 +89,7 @@ export const RuleBuilder: React.FC = () => {
           setStep1Button(found.step1?.buttonLabel || "I'm following ✅");
           setStep2Text(found.step2?.text || '');
           setStep2WhatsappLink(found.step2?.whatsappLink || '');
-          setStep2Button(found.step2?.buttonLabel || "I've joined ✅");
+          setStep2Button(found.step2?.buttonLabel || 'Join WhatsApp Group 🚀');
           setStep3Text(found.step3?.text || '');
           setStep3DriveLink(found.step3?.driveLink || '');
           setRetryText(found.retryText || '');
@@ -136,12 +136,12 @@ export const RuleBuilder: React.FC = () => {
       setError('Please add at least one keyword.');
       return;
     }
-    if (!step2WhatsappLink.includes('chat.whatsapp.com')) {
-      setError('WhatsApp Link must be a valid chat.whatsapp.com URL.');
-      return;
-    }
     if (!step3DriveLink.includes('drive.google.com')) {
       setError('PDF link must be a valid Google Drive URL (drive.google.com).');
+      return;
+    }
+    if (step2WhatsappLink && !step2WhatsappLink.includes('chat.whatsapp.com')) {
+      setError('WhatsApp Link must be a valid chat.whatsapp.com URL.');
       return;
     }
 
@@ -168,7 +168,7 @@ export const RuleBuilder: React.FC = () => {
       }
       navigate('/automations');
     } catch (err: any) {
-      setError(err.message || 'Failed to save automation rule');
+      setError(err.message || 'Failed to save automation');
     } finally {
       setLoading(false);
     }
@@ -177,101 +177,104 @@ export const RuleBuilder: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Top Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => navigate('/posts')}
-            className="p-2 bg-zinc-900 hover:bg-zinc-800 rounded-xl border border-zinc-800 text-zinc-400 hover:text-white transition"
+            type="button"
+            onClick={() => navigate(-1)}
+            className="p-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-xl text-zinc-400 hover:text-white transition"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">
-              {id ? 'Edit Automation Funnel' : 'Configure New DM Funnel'}
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              {id ? 'Edit Automation Funnel' : 'Create High-Converting Automation'}
             </h1>
-            <p className="text-xs text-zinc-400">
-              Set keywords and design the 3-step gated DM sequence for your post.
+            <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">
+              Follow Gate → Instant PDF Reward → WhatsApp Community Upsell
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-zinc-300">
-            <input
-              type="checkbox"
-              checked={active}
-              onChange={(e) => setActive(e.target.checked)}
-              className="w-4 h-4 accent-purple-600 rounded"
-            />
-            <span>Active on Save</span>
-          </label>
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs rounded-xl shadow-lg transition flex items-center gap-2"
-          >
-            <Save className="w-4 h-4" />
-            <span>{loading ? 'Saving...' : 'Save Automation'}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={loading}
+          className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-2 shadow-lg"
+        >
+          <Save className="w-4 h-4" />
+          <span>{loading ? 'Saving Funnel...' : id ? 'Update Automation' : 'Save & Activate Funnel'}</span>
+        </button>
       </div>
 
       {error && (
-        <div className="p-4 bg-rose-950/40 border border-rose-800 rounded-xl text-xs text-rose-300 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+        <div className="p-3.5 bg-rose-950/70 border border-rose-800 rounded-xl text-xs text-rose-300 flex items-center gap-2 animate-in fade-in">
+          <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Main Grid: Form on Left, DM Phone Preview on Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Form Column */}
-        <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-6">
-          {/* 1. Selected Post Preview */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex items-center gap-4">
-            {thumbnail ? (
-              <img src={thumbnail} alt="Selected post" className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
+      {/* Main Grid: Form on Left, Live DM Simulator on Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Configuration Form */}
+        <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-5">
+          {/* 1. Target Post or Reel */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+              <span>1. Target Instagram Post / Reel</span>
+            </h2>
+
+            {mediaId ? (
+              <div className="flex items-center gap-3.5 p-3 bg-zinc-950/70 border border-zinc-800 rounded-xl">
+                {thumbnail && (
+                  <img src={thumbnail} alt="preview" className="w-14 h-14 object-cover rounded-lg flex-shrink-0" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs text-zinc-300 line-clamp-2">{caption || 'Selected Instagram Media'}</div>
+                  <div className="text-[11px] text-zinc-500 font-mono mt-1">ID: {mediaId}</div>
+                </div>
+                {mediaPermalink && (
+                  <a
+                    href={mediaPermalink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-2 text-zinc-400 hover:text-white transition flex-shrink-0"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                )}
+              </div>
             ) : (
-              <div className="w-16 h-16 rounded-xl bg-zinc-800 flex items-center justify-center text-xs text-zinc-500">
-                Post
+              <div className="p-4 bg-zinc-950/50 border border-dashed border-zinc-800 rounded-xl text-center space-y-2">
+                <p className="text-xs text-zinc-400">No post selected yet.</p>
+                <button
+                  type="button"
+                  onClick={() => navigate('/posts')}
+                  className="px-3.5 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 rounded-lg transition"
+                >
+                  Browse Your Posts & Reels
+                </button>
               </div>
             )}
-            <div className="flex-1 min-w-0">
-              <span className="text-[11px] font-semibold text-purple-400 uppercase tracking-wider">
-                Target Instagram Post
-              </span>
-              <p className="text-xs text-zinc-300 truncate mt-0.5">
-                {caption || `Post ID: ${mediaId || 'None selected'}`}
-              </p>
-              {mediaPermalink && (
-                <a
-                  href={mediaPermalink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[11px] text-zinc-500 hover:text-zinc-300 flex items-center gap-1 mt-1"
-                >
-                  <span>View on Instagram</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
-            </div>
           </div>
 
           {/* 2. Trigger Keywords */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div>
               <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                <MessageCircle className="w-4 h-4 text-purple-400" />
-                <span>1. Comment Keywords & Match Type</span>
+                <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
+                <span>2. Comment Trigger Keywords</span>
               </h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                When someone leaves a comment containing these words, the DM funnel triggers.
+                When a user leaves a comment containing any of these keywords, the automation begins.
               </p>
             </div>
 
             <div className="flex gap-2">
               <input
                 type="text"
+                placeholder="Type keyword e.g. PDF, guide..."
                 value={keywordInput}
                 onChange={(e) => setKeywordInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -280,26 +283,24 @@ export const RuleBuilder: React.FC = () => {
                     handleAddKeyword();
                   }
                 }}
-                placeholder="Type keyword (e.g. PDF, GUIDE) and press Enter"
-                className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
+                className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
               />
               <button
                 type="button"
                 onClick={handleAddKeyword}
-                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 font-medium rounded-xl transition flex items-center gap-1"
+                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> Add
               </button>
             </div>
 
-            {/* Keyword Chips */}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 pt-1">
               {keywords.map((kw) => (
                 <span
                   key={kw}
-                  className="inline-flex items-center gap-1 px-3 py-1 bg-purple-950/70 border border-purple-800/80 text-purple-300 text-xs rounded-lg font-medium"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-950/60 border border-purple-800 text-purple-300 text-xs font-medium rounded-full"
                 >
-                  {kw}
+                  <span>{kw}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveKeyword(kw)}
@@ -311,42 +312,50 @@ export const RuleBuilder: React.FC = () => {
               ))}
             </div>
 
-            {/* Match Type */}
             <div className="pt-2">
-              <label className="text-xs text-zinc-400 block mb-1 font-medium">Match Behavior:</label>
+              <label className="text-xs text-zinc-400 block mb-1">Match Type:</label>
               <select
                 value={matchType}
-                onChange={(e: any) => setMatchType(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
+                onChange={(e) => setMatchType(e.target.value as any)}
+                className="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
               >
-                <option value="contains">Contains Keyword (e.g. "I want the PDF please")</option>
-                <option value="exact_word">Exact Word Match (delimited by spaces)</option>
-                <option value="exact_phrase">Exact Phrase Only</option>
+                <option value="contains">Contains Keyword (Recommended)</option>
+                <option value="exact_word">Exact Word</option>
+                <option value="exact_phrase">Exact Phrase</option>
               </select>
             </div>
           </div>
 
-          {/* 3. Optional Public Reply under Comment */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+          {/* 3. Public Comment Replies */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div>
-              <h2 className="text-sm font-semibold text-white">Public Comment Reply (Optional)</h2>
+              <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-teal-500"></span>
+                <span>3. Public Comment Replies</span>
+              </h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Automatically post a public reply under the commenter's text to prompt them to open their DMs.
+                Automatically reply to the user's comment under your post. One reply is picked at random.
               </p>
             </div>
 
             <div className="flex gap-2">
               <input
                 type="text"
+                placeholder="e.g. Sent you a DM! Check your inbox 📥"
                 value={publicReplyInput}
                 onChange={(e) => setPublicReplyInput(e.target.value)}
-                placeholder="Add reply variation (e.g. 'Check your DMs!')"
-                className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddPublicReply();
+                  }
+                }}
+                className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
               />
               <button
                 type="button"
                 onClick={handleAddPublicReply}
-                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 font-medium rounded-xl transition flex items-center gap-1"
+                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5"
               >
                 <Plus className="w-3.5 h-3.5" /> Add
               </button>
@@ -372,14 +381,14 @@ export const RuleBuilder: React.FC = () => {
           </div>
 
           {/* 4. Step 1: Follow Gate */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
             <div>
               <h2 className="text-sm font-semibold text-white flex items-center gap-2">
                 <Users className="w-4 h-4 text-purple-400" />
                 <span>Step 1: Follow Gate (Private DM)</span>
               </h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                The initial DM sent to the commenter. They must follow your account to unlock the next step.
+                Sent immediately in DM. Includes "Visit Profile" button and "I'm following ✅" button.
               </p>
             </div>
 
@@ -393,9 +402,9 @@ export const RuleBuilder: React.FC = () => {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-zinc-400 block mb-1">Quick Reply Button Label (max 20 chars):</label>
+                <label className="text-xs text-zinc-400 block mb-1">Confirmation Button Label (max 20 chars):</label>
                 <input
                   type="text"
                   maxLength={20}
@@ -406,7 +415,7 @@ export const RuleBuilder: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs text-zinc-400 block mb-1">Retry Text (if not yet followed):</label>
+                <label className="text-xs text-zinc-400 block mb-1">Retry Text (if user hasn't followed):</label>
                 <input
                   type="text"
                   value={retryText}
@@ -417,62 +426,15 @@ export const RuleBuilder: React.FC = () => {
             </div>
           </div>
 
-          {/* 5. Step 2: WhatsApp Community Group */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
-            <div>
-              <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                <MessageCircle className="w-4 h-4 text-emerald-400" />
-                <span>Step 2: WhatsApp Community Group Invite</span>
-              </h2>
-              <p className="text-xs text-zinc-400 mt-0.5">
-                Delivered automatically as soon as the user is confirmed as a follower.
-              </p>
-            </div>
-
-            <div>
-              <label className="text-xs text-zinc-400 block mb-1">Message Text:</label>
-              <textarea
-                rows={2}
-                value={step2Text}
-                onChange={(e) => setStep2Text(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="text-xs text-zinc-400 block mb-1">WhatsApp Group Invite Link:</label>
-                <input
-                  type="url"
-                  placeholder="https://chat.whatsapp.com/..."
-                  value={step2WhatsappLink}
-                  onChange={(e) => setStep2WhatsappLink(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs text-zinc-400 block mb-1">Button Label (max 20 chars):</label>
-                <input
-                  type="text"
-                  maxLength={20}
-                  value={step2Button}
-                  onChange={(e) => setStep2Button(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 6. Step 3: Google Drive PDF Delivery */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4">
+          {/* 5. Step 2: Instant PDF Delivery (Google Drive) */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
             <div>
               <h2 className="text-sm font-semibold text-white flex items-center gap-2">
                 <FileText className="w-4 h-4 text-blue-400" />
-                <span>Step 3: PDF Guide Delivery</span>
+                <span>Step 2: Instant PDF Delivery (Google Drive)</span>
               </h2>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Final step. Delivers the Google Drive share link directly in the DM.
+                Delivered <strong>immediately</strong> as soon as the user confirms their follow! Zero drop-offs.
               </p>
             </div>
 
@@ -496,14 +458,61 @@ export const RuleBuilder: React.FC = () => {
                 className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
               />
               <span className="text-[11px] text-zinc-500 mt-1 block">
-                Ensure link sharing is set to &ldquo;Anyone with the link can view&rdquo;.
+                Make sure sharing is set to &ldquo;Anyone with the link can view&rdquo;.
               </span>
+            </div>
+          </div>
+
+          {/* 6. Step 3: VIP WhatsApp Community Invite (Soft Upsell) */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+                <MessageCircle className="w-4 h-4 text-emerald-400" />
+                <span>Step 3: WhatsApp Community Group Invitation</span>
+              </h2>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                Sent right after the PDF with 1-click button. Students get their PDF first and willingly join WhatsApp for more materials!
+              </p>
+            </div>
+
+            <div>
+              <label className="text-xs text-zinc-400 block mb-1">Invite Message Text:</label>
+              <textarea
+                rows={2}
+                value={step2Text}
+                onChange={(e) => setStep2Text(e.target.value)}
+                className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs text-zinc-400 block mb-1">WhatsApp Group Link:</label>
+                <input
+                  type="url"
+                  placeholder="https://chat.whatsapp.com/..."
+                  value={step2WhatsappLink}
+                  onChange={(e) => setStep2WhatsappLink(e.target.value)}
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs text-zinc-400 block mb-1">Button Label (max 20 chars):</label>
+                <input
+                  type="text"
+                  maxLength={20}
+                  value={step2Button}
+                  onChange={(e) => setStep2Button(e.target.value)}
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-purple-500"
+                />
+              </div>
             </div>
           </div>
         </form>
 
         {/* Live DM Phone Simulator Preview on Right */}
-        <div className="lg:col-span-5 sticky top-8 space-y-4">
+        <div className="lg:col-span-5 lg:sticky lg:top-8 space-y-4 pt-4 lg:pt-0">
           <div className="flex items-center justify-between px-2">
             <h3 className="text-sm font-semibold text-zinc-200 flex items-center gap-1.5">
               <span>Live Commenter DM Preview</span>
@@ -513,7 +522,7 @@ export const RuleBuilder: React.FC = () => {
           </div>
 
           <DmPreviewSimulator
-            creatorUsername={igAccount?.username || 'your_creator_account'}
+            creatorUsername={igAccount?.username || 'jrexcellenceacademy'}
             creatorProfilePic={igAccount?.profilePic}
             step1Text={step1Text}
             step1Button={step1Button}

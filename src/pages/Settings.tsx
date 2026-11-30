@@ -42,7 +42,7 @@ export const Settings: React.FC = () => {
           <User className="w-4 h-4 text-purple-400" />
           <span>Tenant Profile</span>
         </h2>
-        <div className="grid grid-cols-2 gap-4 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div className="bg-zinc-950 p-3 rounded-xl border border-zinc-800">
             <span className="text-zinc-500 block text-[10px]">ORGANIZATION / NAME</span>
             <span className="font-semibold text-zinc-200">{tenant?.name || 'Client'}</span>

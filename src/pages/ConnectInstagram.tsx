@@ -82,15 +82,15 @@ export const ConnectInstagram: React.FC = () => {
       )}
 
       {/* Main Connection Card */}
-      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl space-y-6">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center text-white shadow-lg">
-              <Instagram className="w-8 h-8" />
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 sm:gap-4">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center text-white shadow-lg flex-shrink-0">
+              <Instagram className="w-7 h-7 sm:w-8 sm:h-8" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-semibold text-white">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base sm:text-lg font-semibold text-white">
                   {isConnected ? `@${igAccount.username}` : 'Instagram Professional'}
                 </h2>
                 {isConnected ? (
@@ -119,13 +119,13 @@ export const ConnectInstagram: React.FC = () => {
             <img
               src={igAccount.profilePic}
               alt="Profile"
-              className="w-14 h-14 rounded-full border-2 border-purple-500 object-cover"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-purple-500 object-cover flex-shrink-0"
             />
           )}
         </div>
 
         {/* Action Button */}
-        <div className="pt-4 border-t border-zinc-800 flex items-center justify-between">
+        <div className="pt-4 border-t border-zinc-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {!isConnected ? (
             <button
               onClick={handleConnect}
