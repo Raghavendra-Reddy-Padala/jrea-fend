@@ -6,6 +6,7 @@ import { Posts } from './pages/Posts';
 import { RuleBuilder } from './pages/RuleBuilder';
 import { Automations } from './pages/Automations';
 import { Leads } from './pages/Leads';
+import { Logs } from './pages/Logs';
 import { ConnectInstagram } from './pages/ConnectInstagram';
 import { Settings } from './pages/Settings';
 import { Admin } from './pages/Admin';
@@ -53,6 +54,7 @@ export const App: React.FC = () => {
             <Route path="rules/:id" element={<RuleBuilder />} />
             <Route path="automations" element={<Automations />} />
             <Route path="leads" element={<Leads />} />
+            <Route path="logs" element={<Logs />} />
             <Route path="connect" element={<ConnectInstagram />} />
             <Route path="settings" element={<Settings />} />
             <Route path="admin" element={<Admin />} />

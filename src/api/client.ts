@@ -23,7 +23,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!res.ok) {
     const errData = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error(errData.error || errData.message || `Request failed with status ${res.status}`);
+    const baseMsg = errData.error || errData.message || `Request failed with status ${res.status}`;
+    const fullMsg = errData.details && !baseMsg.includes(errData.details) ? `${baseMsg} — ${errData.details}` : baseMsg;
+    throw new Error(fullMsg);
   }
 
   return res.json();
@@ -68,6 +70,40 @@ export const api = {
   },
   sendLeadPdf: (leadId: string) =>
     request<{ success: boolean; message: string }>(`/api/leads/${leadId}/send-pdf`, {
+      method: 'POST',
+    }),
+  getLogs: () =>
+    request<{
+      activityLogs: Array<{
+        id: string;
+        level: 'info' | 'success' | 'warn' | 'error';
+        category: string;
+        message: string;
+        meta?: Record<string, any>;
+        timestamp: string;
+      }>;
+      errorLogs: any[];
+      queues: { comments: Record<string, number>; buttons: Record<string, number> };
+      failedJobs: Array<{
+        id: string;
+        queue: string;
+        failedReason: string;
+        data: any;
+        attemptsMade: number;
+        timestamp: string | null;
+      }>;
+      system: { redisStatus: string; uptimeSeconds: number; memoryMb: number };
+    }>('/api/logs'),
+  scanMissedComments: () =>
+    request<{ success: boolean; queuedCount: number; message: string }>('/api/logs/scan-comments', {
+      method: 'POST',
+    }),
+  retryFailedJobs: () =>
+    request<{ success: boolean; retried: number; message: string }>('/api/logs/retry-failed', {
+      method: 'POST',
+    }),
+  clearFailedJobs: () =>
+    request<{ success: boolean; message: string }>('/api/logs/clear-failed', {
       method: 'POST',
     }),
   getAdminData: () => request<{ tenants: any[]; errorLogs: any[] }>('/api/admin/tenants'),

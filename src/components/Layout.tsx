@@ -6,6 +6,7 @@ import {
   Grid,
   Zap,
   Users,
+  Activity,
   Settings as SettingsIcon,
   ShieldAlert,
   LogOut,
@@ -28,6 +29,7 @@ export const Layout: React.FC = () => {
     { to: '/posts', label: 'Posts & Reels', icon: Grid },
     { to: '/automations', label: 'Automations', icon: Zap },
     { to: '/leads', label: 'Leads & Activity', icon: Users },
+    { to: '/logs', label: 'Logs & Monitor', icon: Activity },
     { to: '/connect', label: 'Connect Account', icon: Instagram },
     { to: '/settings', label: 'Settings', icon: SettingsIcon },
   ];
